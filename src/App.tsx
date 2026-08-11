@@ -20,7 +20,17 @@ export default function App() {
 
   const [products, setProducts] = useState<Product[]>(() => {
     const saved = localStorage.getItem('ghee_store_products_v1');
-    return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
+    if (!saved) return INITIAL_PRODUCTS;
+    try {
+      const parsed = JSON.parse(saved) as Product[];
+      // Ensure images stay valid by falling back to the original imported asset URLs
+      return parsed.map((p) => {
+        const original = INITIAL_PRODUCTS.find((op) => op.id === p.id);
+        return { ...p, image: original?.image ?? p.image } as Product;
+      });
+    } catch (err) {
+      return INITIAL_PRODUCTS;
+    }
   });
 
   const [cart, setCart] = useState<CartItem[]>([]);
